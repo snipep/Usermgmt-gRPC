@@ -2,6 +2,7 @@ package main
 
 import (
 	"context"
+	"flag"
 	"log"
 	"math/rand"
 	"net"
@@ -10,11 +11,9 @@ import (
 	"google.golang.org/grpc"
 )
 
-var (
-	port = ":50051"
-)
+var addr = flag.String("addr", ":50051", "address to listen on")
 
-type UserManagmentServer struct{
+type UserManagmentServer struct {
 	pb.UnimplementedUserManagmentServer
 }
 
@@ -24,16 +23,17 @@ func (s *UserManagmentServer) CreatNewUser(ctx context.Context, in *pb.NewUser) 
 	return &pb.User{Name: in.GetName(), Age: in.GetAge(), Id: user_id}, nil
 }
 
-func main()  {
-	lis, err := net.Listen("tcp", port)
-	if err != nil{
+func main() {
+	flag.Parse()
+	lis, err := net.Listen("tcp", *addr)
+	if err != nil {
 		log.Fatalf("failed to listen: %v", err)
 	}
 
-	s := grpc.NewServer()			//initialize new server
-	pb.RegisterUserManagmentServer(s, &UserManagmentServer{})//register the server as a new grpc service
+	s := grpc.NewServer()                                     //initialize new server
+	pb.RegisterUserManagmentServer(s, &UserManagmentServer{}) //register the server as a new grpc service
 	log.Printf("server listening at %v", lis.Addr())
-	if err := s.Serve(lis); err != nil{
+	if err := s.Serve(lis); err != nil {
 		log.Fatalf("failed to serve: %v", err)
 	}
 }
